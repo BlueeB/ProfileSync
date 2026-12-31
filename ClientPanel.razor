@@ -1,0 +1,139 @@
+@page "/profilesync/client"
+@namespace ProfileSync
+@using Microsoft.AspNetCore.Components
+@using Microsoft.AspNetCore.Components.Web
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.JSInterop
+@attribute [AllowAnonymous]
+@implements IAsyncDisposable
+@inject IJSRuntime JS
+<PageTitle>ProfileSync Client</PageTitle>
+<style>
+.psc [hidden]{display:none!important}.psc #ps-compat{display:block;margin-top:12px}.psc #ps-remember-label{font-size:14px;color:var(--c)}
+.psc{color-scheme:dark;--a:#87e8cb;--b:#2e4052;--c:#b1c3d2;color:#edf4f8;max-width:920px;margin:4vh auto;padding:clamp(16px,4vw,36px);background:#121b24;border:1px solid var(--b);border-radius:16px;font:16px/1.5 "Segoe UI",sans-serif}
+.psc *{box-sizing:border-box}.psc h1,.psc h2,.psc p{margin:0 0 12px}.psc h1{font-size:30px;font-weight:700;letter-spacing:-.7px}.psc h2{font-size:19px;font-weight:650}.psc p{color:var(--c)}.psc .tag{font:600 12px monospace;letter-spacing:1.4px;color:var(--a);margin:0 0 9px}
+.psc section,.psc .note{border:1px solid var(--b);padding:21px;border-radius:12px;background:#1c2936;margin-top:16px}.psc .row{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.psc .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr));gap:16px}
+.psc button,.psc input,.psc select{font:inherit;border:1px solid #53687b;padding:10px 14px;border-radius:7px;background:#12202b;color:inherit;max-width:100%}.psc select{width:100%;margin-bottom:10px}.psc button{font-weight:600;cursor:pointer}.psc button:hover{border-color:var(--a)}.psc .primary{background:var(--a);color:#082d2b;border-color:var(--a)}.psc button:disabled{opacity:.55;cursor:default}
+.psc input[type=checkbox]{accent-color:var(--a);width:18px;height:18px;vertical-align:middle}.psc label{display:block;margin:10px 0}.psc .pin{font:600 24px monospace;width:180px;letter-spacing:5px;text-align:center}.psc .note{border-left:3px solid var(--a);background:#10232b;overflow-wrap:anywhere}.psc .warn{border-color:#edb76c}.psc small{color:var(--c)}
+.psc .success{border-color:#347565;background:#142e2d}.psc .success h2{color:var(--a)}
+.psc .path{border:1px solid var(--b);border-radius:8px;padding:16px;background:#14212d}.psc .path p{margin:12px 0 0}.psc .grid{margin:18px 0}.psc ol{padding-left:22px;margin:16px 0}.psc li{margin:6px 0}.psc .help{margin:16px 0}.psc summary{color:var(--a);font-weight:600;cursor:pointer;padding:7px 0}.psc .setup{border-bottom:1px solid var(--b);padding-bottom:10px}.psc .setup .tag{margin:0}.psc .help p{margin:6px 0}.psc summary:focus-visible,.psc button:focus-visible{outline:2px solid var(--a);outline-offset:3px}
+</style>
+<main class="psc">
+<div class="tag">SPT 5.0.1 &nbsp; / &nbsp; CO-OP</div>
+<h1>ProfileSync Client</h1>
+@if(!restored){
+<p role="status">Checking this browser’s pairing…</p>
+}else if(device==null){
+<section>
+<div class="tag">ONE-TIME SETUP · 1 OF 3</div>
+<h2>Pair this browser with the host</h2>
+<p>Enter the six-digit code from <strong>ProfileSync Host</strong>. You can bring a local save or continue with a character already on the host.</p>
+<div class="row"><input disabled="@(module==null||working)" aria-label="Pairing code" inputmode="numeric" autocomplete="off" class="pin" maxlength="6" placeholder="000000" @bind="digits" @bind:event="oninput" @onkeydown="Key"/>
+<button class="primary" disabled="@(working||module==null||digits.Length!=6)" @onclick="Connect">Connect</button></div>
+<p style="margin-top:12px">Only pair with a trusted host. No administrator password is needed.</p>
+</section>
+<details class="help"><summary>Already linked your game?</summary>
+<p>Start your character in the SPT Launcher. If the host removed your device, request a new code and choose No to reconnect without importing.</p></details>
+}else{
+@if(Paired){
+<section class="success" role="status">
+<div class="tag">@(justLinked?"ONE-TIME SETUP COMPLETE":"DEVICE PAIRED")</div>
+<h2>@(justLinked?"Successfully paired":"Start your next session in the SPT Launcher")</h2>
+<p>@(justLinked?"You can close this tab. Next time, select your character in the SPT Launcher and start the game.":"Switch characters in the SPT Launcher whenever you like. Use this page to import another local save.") <strong>No new code required.</strong></p>
+@if(justLinked){
+<p>@(linkedAuto?"AutoSync selected":"Manual sync selected") for the character you launched.</p>
+}
+<small>AutoSync is set per character. Check its current setting and the last sync in the game under F12 → ProfileSync.</small>
+</section>
+<details class="help"><summary>Pairing details</summary>
+<p>Host @device.Local · Browser @device.Key[..6]</p>
+<p>The pairing stays saved for this game installation. A successful pairing does not confirm a save. Check sync status in the game before switching to offline play.</p>
+</details>
+}else{
+<div class="row setup"><span class="tag">BROWSER PAIRED</span><small>Host @device.Local · Browser @device.Key[..6]</small></div>
+}
+@if(message.Length>0){<div class="@(error?"note warn":"note")" role="status">@message</div>}
+@if(!justLinked&&(chosen!=null||step==Step.Link)){
+<section>
+@if(!Paired){
+<div class="tag">ONE-TIME SETUP · 3 OF 3</div>
+<h2>Link your game to the host</h2>
+<p>The link pairs this game installation with the host. You can change characters in the launcher without repeating setup.</p>
+<label><input type="checkbox" disabled="@(working||manualCopied)" @bind="auto"/> Enable AutoSync for the character I launch</label>
+<small>@(auto?"Compare saves automatically on future launches.":"Choose whether to sync each time you launch this character.") You can change this in F12 later.</small>
+<ol>
+<li>Click <strong>Copy game link</strong> on this PC. Keep the link private. It expires in 10 minutes.</li>
+@if(chosen!=null){
+<li>Refresh the SPT Launcher to see <strong>@chosen.Username</strong> (…@chosen.Id[^6..]). Select the character you want to play and start the game.</li>
+}else{
+<li>In the SPT Launcher, select your existing character on this host and start the game.</li>
+}
+<li>On the loading screen, click <strong>Connect from clipboard</strong>. Keep this tab open to see the confirmation.</li>
+</ol>
+<button class="primary" style="margin-right:10px;vertical-align:middle" disabled="@working" @onclick="CopyLink">@(manualCopied?"Copy new game link":"Copy game link")</button>
+}else if(chosen!=null){
+<div class="tag">READY IN THE LAUNCHER</div>
+<h2>@chosen.Name · Level @chosen.Level · @chosen.XP XP</h2>
+<p>Refresh the launcher list and select <strong>@chosen.Username</strong> (…@chosen.Id[^6..]). Launch from the installation containing the intended save.</p>
+}
+<button style="vertical-align:middle" disabled="@working" @onclick="Back">@(Paired?"Done":"Back")</button>
+</section>
+}else if(review!=null){
+<section>
+<div class="tag">REVIEW BEFORE SENDING</div>
+<h2>@(previous==null?"Import a new character?":"These saves differ")</h2>
+<p>Client · @review.Name · Level @review.Level · @review.XP XP · …@review.Id[^6..]</p>
+@if(previous!=null){
+<p>Host · @previous.Name · Level @previous.Level · @previous.XP XP · …@previous.Id[^6..]</p>
+@if(previous.Level!=review.Level||previous.XP!=review.XP){
+<p style="color:#ffcb84">Progress differs. Make sure the game you launch uses the same profiles folder you selected here.</p>
+}
+<p>The client version needs host approval. Choosing the host leaves both files untouched now. The game checks again before writing to this PC.</p>
+<button disabled="@working" @onclick="()=>SelectHost(previous.Id)">Use host</button>
+}else{<p>Leave this tab open while the host reviews the request. After approval, all paired clients can access this profile. Your original file stays unchanged.</p>}
+<button class="primary" disabled="@working" @onclick="Send">@(previous==null?"Request import":"Use client")</button>
+<button @onclick="Back">@(working?"Cancel request":"Cancel")</button>
+</section>
+}else if(step==Step.Import){
+<section>
+<div class="tag">THIS PC</div><h2>My local profiles</h2>
+<p>Choose <strong>SPT_Runtime</strong>, the game folder or <strong>user/profiles</strong>. Your characters will appear below.</p>
+<div class="row">
+<button type="button" id="ps-pick" disabled>Select profile folder</button>
+<button type="button" id="ps-recall" hidden>Reconnect folder</button>
+<button type="button" id="ps-forget" hidden>Forget folder</button>
+</div>
+<input type="file" id="ps-folder" webkitdirectory multiple hidden aria-label="Local profile folder" />
+<label id="ps-remember-label" hidden><input type="checkbox" id="ps-remember"/> Remember the profiles folder in this browser</label>
+<small id="ps-compat" hidden>Your browser may list all files in the folder. For the smallest selection, choose user/profiles. Only the character you send is uploaded.</small>
+<p id="ps-files-info" style="margin-top:10px" role="status"></p>
+<select aria-label="Local character" id="ps-local"><option value="">Choose a local character</option></select>
+<label><input type="checkbox" @bind="copy"/> Create a separate co-op copy</label>
+@if(copy){<input aria-label="Co-op name" placeholder="New name" maxlength="15" @bind="copyName"/><p>A copy with new IDs will be prepared in this browser. Your solo file stays on this PC.</p>}
+<p>The selected save or its co-op copy includes account data, inventory and progress. Only send it to a trusted host.</p>
+<button id="ps-review" hidden class="primary" disabled="@working" @onclick="Review">Send selected save for review</button>
+<button style="margin-left:8px" @onclick="Back" disabled="@working">Back</button>
+</section>
+}else if(Paired){
+<button type="button" @onclick="ChooseImport">Import a local profile</button>
+}else{
+<section>
+<div class="tag">ONE-TIME SETUP · 2 OF 3</div>
+<h2>Would you like to import an existing profile from this PC?</h2>
+<p>If your character is already on the host, choose <strong>No</strong>. You’ll select your character in the SPT Launcher.</p>
+<div class="grid">
+<div class="path">
+<button type="button" class="primary" @onclick="SkipImport">No, continue on the host</button>
+<p>Go straight to the game link. No folder selection or import request.</p>
+</div>
+<div class="path">
+<button type="button" @onclick="ChooseImport">Yes, import a local profile</button>
+<p>Choose one local save and send it to the host for review.</p>
+</div>
+</div>
+<small>Keep your local SPT server closed while syncing. Changing characters on this host does not require another setup.</small>
+</section>
+}
+}
+@if(device==null&&message.Length>0){<div class="@(error?"note warn":"note")" role="status">@message</div>}
+</main>

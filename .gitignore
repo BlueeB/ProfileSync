@@ -1,0 +1,11 @@
+bin/
+obj/
+.vs/
+*.user
+*.pfx
+*.dll
+*.zip
+*.log
+SPT_Runtime/
+BepInEx/
+user/

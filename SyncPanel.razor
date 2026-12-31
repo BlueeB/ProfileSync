@@ -1,0 +1,100 @@
+@page "/profilesync"
+@namespace ProfileSync
+@using Microsoft.AspNetCore.Components
+@using Microsoft.AspNetCore.Components.Web
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Components.Authorization
+@attribute [Authorize(Policy="Administrator")]
+@layout SPTarkov.Server.Web.Layout.BaseMudBlazorLayout
+@implements IDisposable
+@inject Microsoft.JSInterop.IJSRuntime Browser
+@inject AuthenticationStateProvider Auth
+@inject IAuthorizationService Access
+
+<style>
+.psync{--text:#eaf1f4;--dim:#b3c1cd;--mint:#78e1be;--dark:#121921;--panel:#1b2530;--line:#364557;color:var(--text);background:var(--dark);font:16px/1.5 "Segoe UI",sans-serif;max-width:900px;margin:4vh auto;padding:clamp(16px,4vw,40px);border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 45px #0003}
+.psync *{box-sizing:border-box}.psync h1,.psync h2,.psync p{color:inherit;line-height:1.35;margin:0 0 12px}.psync h1{font-size:32px;font-weight:650;letter-spacing:-1px}.psync h2{font-size:20px;font-weight:600}.psync p{color:var(--dim)}.psync .flag{font:600 13px/1.6 Consolas,monospace;letter-spacing:1.3px;color:var(--mint);margin-bottom:10px}
+.psync .box{padding:21px;border-radius:10px;background:var(--panel);margin:18px 0;border:1px solid var(--line)}.psync .row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.psync .row>*{flex:1 1 190px}
+.psync button,.psync input,.psync select,.psync textarea{background:#101820;border:1px solid #526478;border-radius:7px;color:var(--text);font:inherit;min-height:44px;padding:9px 14px;max-width:100%}.psync input,.psync select,.psync textarea{width:100%;margin:7px 0 15px}.psync textarea{font:14px/1.5 Consolas,monospace;resize:vertical;overflow-wrap:anywhere}.psync button{cursor:pointer;font-weight:600}.psync button.hot{color:#102b25;background:var(--mint);border-color:var(--mint)}.psync button:hover{border-color:white}.psync button:disabled{opacity:.55;cursor:default}.psync .term{background:#0b1118;color:var(--mint);padding:16px;border-left:3px solid var(--mint);font:15px/1.65 Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}.psync .warn{color:#ffd48b;border-color:#ffc873}.psync summary{cursor:pointer;font-weight:600}.psync details p{margin-top:12px}.psync .veil{position:fixed;inset:0;display:grid;place-items:center;z-index:5000;background:#020610b8;padding:18px}.psync .modal{max-width:500px;width:100%;padding:28px;box-shadow:0 18px 70px #0009}.psync .idline{font:14px/1.6 Consolas,monospace;color:var(--dim);margin-top:14px;overflow-wrap:anywhere}.psync button:focus-visible{outline:3px solid #eee;outline-offset:3px}
+.psync .opt{display:flex;align-items:flex-start;gap:12px;cursor:pointer;margin:14px 0 18px;font-weight:600}.psync .opt input{width:19px;height:19px;min-height:0;margin:3px 0;accent-color:var(--mint);flex:none}.psync .opt small{display:block;color:var(--dim);font-weight:400;font-size:14px;margin-top:3px}.psync .pill{color:var(--mint);font-size:13px;border:1px solid #477969;padding:5px 12px;border-radius:20px;float:right}.psync .status{font:13px Consolas,monospace;color:var(--dim);margin-top:20px}.psync details summary{color:var(--text)}.psync h2{overflow-wrap:anywhere}.psync .modal{max-height:92vh;overflow:auto}
+.psync .branch{border:1px solid var(--line);border-radius:8px;margin:12px 0 18px;padding:8px 14px 14px}.psync .branch legend{font-weight:600;color:var(--mint);padding:0 6px}.psync .branch .opt{margin:8px 0 10px}.psync .branch small{color:var(--dim);font-size:14px}.psync .branch input[type=text]{display:block;width:100%;margin-bottom:5px}.psync .branch>small{display:block;line-height:1.35}.psync .box>button+button{margin-left:10px}.psync .modal{overflow-y:auto;max-height:94vh}
+.psync .versionPick{display:flex;align-items:center;gap:12px;padding:14px 12px;border:1px solid var(--line);border-radius:8px;margin:12px 0;cursor:pointer;background:var(--dark)}.psync .versionPick.picked{border-color:var(--mint)}.psync .versionPick input{width:18px;height:18px;min-height:0;margin:0;accent-color:var(--mint);flex:none}.psync .versionPick span{display:block}.psync .versionPick small{font-size:13px;color:var(--dim)}.psync .versionPick strong{color:var(--mint)}
+.psync .peers summary{color:var(--mint)}.psync .peerLine{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding:12px 0}.psync .peerLine small{display:block;color:var(--dim)}.psync .peers p{margin:12px 0}.psync .term[role=alert]{margin-bottom:16px}
+.psync .codepanel{padding:14px 20px}.psync .codebar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.psync .codebar strong{font-size:18px}.psync .codebar button{color:var(--mint)}.psync .codepanel p{margin:12px 0 4px}.psync .codepanel textarea{display:block;min-height:75px;word-break:break-all;user-select:all;resize:vertical;margin-bottom:10px}.psync .codepanel span{color:var(--mint);margin-left:10px}
+.psync .waitHost{background:#30291f;border-left:4px solid #ffc873;border-radius:6px;margin:12px 0 16px;padding:14px 18px}.psync .waitHost h2{color:#ffda99;font-size:18px;margin:0 0 6px}.psync .waitHost p{color:#f1ece2;margin:0 0 8px}.psync .waitHost small{font-size:14px;color:#d9cdb7}
+.psync .pairHeader{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}.psync .pairHeader h2{margin:0}.psync .peerLine .pending{color:#ffd391}.psync .peerLine .linked{color:var(--mint)}.psync #pair-setup[hidden]{display:none}
+</style>
+<main class="psync">
+<span class="pill">@Hub.Status</span><div class="flag">SPT 5.0.1 &nbsp; / &nbsp; FIKA</div>
+<h1>ProfileSync Host</h1>
+@if(!allowed){<p>Enable web authentication and sign in as an administrator.</p>}
+else{
+<p>Each paired client can sync every eligible host character. Pair only with trusted players. Use this page to approve new imports or resolve conflicts.</p>
+var jobs=Hub.Store.Counts;
+@if(jobs.Active>0){<p role="status">Active profiles · @jobs.Active &nbsp; Waiting · @jobs.Waiting</p>}
+@foreach(var req in Hub.Pending.Values.Where(r=>!r.Reply.Task.IsCompleted)){
+<section class="box" role="alertdialog" @key="req">
+<h2>@(req.Offer.FromReview?"Replace the host save?":"Import a new character?")</h2>
+<p>@req.Client.Remote · @req.Offer.Name · Level @req.Offer.Level · @req.Offer.XP XP · …@req.Client.Id[^6..]</p>
+<p>The current save is backed up before replacement. All paired clients can sync newly imported characters. Unanswered requests expire after 90 seconds.</p>
+<button class="hot" @onclick="()=>Answer(req,true)">Import</button>
+<button @onclick="()=>Answer(req,false)">Decline</button>
+</section>
+}
+@if(message!=""){<div class="term" role="status">@message</div>}
+@if(Hub.LastEvent!=""){<p>Last activity · @Hub.LastEvent</p>}
+<section class="box">
+<div class="pairHeader">
+<h2>@(clients.Length==0?"Initial Setup":"Paired devices ("+clients.Length+")")</h2>
+<button aria-expanded="@(pairingOpen?"true":"false")" aria-controls="pair-setup" @onclick="()=>pairingOpen=!pairingOpen">@(pairingOpen?"Hide setup":"Pair another client")</button>
+</div>
+@if(!pairingOpen && Hub.Web.Current!=null){<p role="status">A code is active. Open setup to view or cancel it.</p>}
+<div id="pair-setup" hidden="@(!pairingOpen)">
+<p>Choose the address players use in the launcher. Send a separate six-digit code privately to each trusted client. Only the latest code works.</p>
+<select aria-label="Host address" disabled="@(Hub.Web.Address!=null || Hub.Web.Current!=null)" @bind="local">
+@foreach(var ip in addresses){<option value="@ip">@(ip=="127.0.0.1"?"127.0.0.1 (local tests only)":ip)</option>}
+</select>
+<button class="hot" disabled="@(Hub.Web.Current!=null)" @onclick="Show">Generate pairing code</button>
+@if(Hub.Web.Current is {} invitation){
+    var remaining=invitation.Until-DateTimeOffset.UtcNow;
+    <div style="display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-top:18px">
+    <strong style="font:700 32px monospace;letter-spacing:5px;color:#7fe4cb" data-testid="code">@invitation.Digits</strong>
+    <span>One use · @(remaining.Minutes):@(remaining.Seconds.ToString("D2")) left · 5 attempts max.</span>
+    <button @onclick="CancelCode">Cancel code</button></div>
+}
+</div>
+@if(devices.Length+clients.Length>0){
+<p style="margin-top:12px">Pairing stays saved between sessions. AutoSync is set separately for each character in the game.</p>
+}
+@foreach(var d in devices){
+    var game=clients.FirstOrDefault(c=>c.Pin==d.GamePin);
+    <div class="peerLine" @key="d.Key">
+<div><strong class="@(game==null?"pending":"linked")">@(game==null?"Browser paired · Waiting for game":"Device paired")</strong>
+<small>Browser @d.Key[..6] · @(game?.Remote??"Waiting for the client to copy the game link and launch a character.")</small></div>
+<button @onclick="()=>Revoke(d)">Remove</button></div>
+}
+@foreach(var pc in clients.Where(p=>!devices.Any(d=>d.GamePin==p.Pin))){
+    <div class="peerLine">Game · @pc.Remote <button @onclick="()=>Remove(pc)">Remove</button></div>
+}
+</section>
+<details class="box"><summary>Backups and conflicts</summary>
+<h2>Host backup settings</h2>
+<label class="opt"><input type="checkbox" @bind="majorOnly"/>Keep only major backups</label>
+<label>Delete backups older than [days]<input type="number" min="0" max="3650" step="1" @bind="retention"/></label>
+<p>0 disables automatic deletion. Each synced profile keeps its newest backup. Conflict copies are never deleted automatically. Client settings are separate.</p>
+<button @onclick="SavePolicy">Save host settings</button>
+<hr/>
+<p>Restore a local version only while the character is offline. The current version will be backed up first.</p>
+<select aria-label="Character" @bind="selected" @bind:after="FindBackups"><option value="">Select a character</option>
+@foreach(var pc in profiles){<option value="@pc.Id">@pc.Name · …@pc.Id[^6..]</option>}
+</select>
+@if(versions.Count!=0){
+<select aria-label="Version" @bind="choice"><option value="">Select a version</option>
+@foreach(var v in versions){<option value="@v.Key">@v.Value.Label</option>}
+</select>
+<label class="opt"><input type="checkbox" @bind="confirm"/>Confirm replacement of the selected host profile</label>
+<button disabled="@(!confirm||choice.Length==0)" @onclick="Restore">Restore backup</button>
+}
+</details>
+}
+</main>

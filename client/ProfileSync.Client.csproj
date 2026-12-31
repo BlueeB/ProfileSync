@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>ProfileSync.Client</AssemblyName><Version>0.7.6</Version><DebugType>none</DebugType><ImplicitUsings>enable</ImplicitUsings><NuGetAudit>false</NuGetAudit><TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <Spt5ModulesDir Condition="'$(Spt5ModulesDir)' == ''">$(Spt5GameDir)/BepInEx/plugins/sptushonka</Spt5ModulesDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="$(Spt5GameDir)/BepInEx/plugins/Fika/Fika.Core.dll" Private="false"/>
+    <Compile Include="../Store.cs;../Peers.cs;../Transfer.cs;../Connection.cs;../Pairing.cs;../Link.cs"/>
+    <AssemblyMetadata Include="SPTVersion" Value="5.0.1" />
+    <LoaderAssembly Include="0Harmony;BepInEx.Core;BepInEx.Unity.IL2CPP;BepInEx.Unity.Common;Il2CppInterop.Runtime;SemanticVersioning" />
+    <GameAssembly Include="Assembly-CSharp;Assembly-CSharp-firstpass;BSG.GameSettings;CoreServices;bsg.console.core;Comfort;Comfort.Unity;CommonExtensions;DependencyManager;Diz.Binding;Diz.Jobs;Diz.Resources;DissonanceVoip;Il2Cppmscorlib;Il2CppSystem;Il2CppSystem.Core;ItemComponent.Types;NetworkPackets;PlayerEnums;PerfectCulling.Runtime;Sirenix.Serialization;Utils;Unity.Collections;Unity.TextMeshPro;UnityEngine.AIModule;UnityEngine.AnimationModule;UnityEngine.AssetBundleModule;UnityEngine.AudioModule;UnityEngine.CoreModule;UnityEngine.IMGUIModule;UnityEngine.MathematicsModule;UnityEngine.InputLegacyModule;UnityEngine.PhysicsModule;UnityEngine.TextRenderingModule;UnityEngine.UI" />
+    <SptAssembly Include="SPTushonka.Common;SPTushonka.Core;SPTushonka.Custom;SPTushonka.Debugging;SPTushonka.Reflection;SPTushonka.SinglePlayer" />
+    <Reference Include="@(LoaderAssembly)">
+      <HintPath>$(Spt5GameDir)/BepInEx/core/%(Identity).dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="@(GameAssembly)">
+      <HintPath>$(Spt5GameDir)/BepInEx/interop/%(Identity).dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="@(SptAssembly)">
+      <HintPath>$(Spt5ModulesDir)/%(Identity).dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup></Project>

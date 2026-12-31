@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+ <PropertyGroup>
+  <TargetFramework>net10.0</TargetFramework>
+  <OutputType>Exe</OutputType>
+  <ImplicitUsings>enable</ImplicitUsings>
+  <Nullable>enable</Nullable>
+  <NuGetAudit>false</NuGetAudit>
+ </PropertyGroup>
+ <ItemGroup>
+  <Compile Include="../Store.cs;../Transfer.cs;../Connection.cs;../Peers.cs;../Pairing.cs;../Link.cs;../BrowserAccess.cs;../LogoutWindow.cs"/>
+ </ItemGroup>
+</Project>

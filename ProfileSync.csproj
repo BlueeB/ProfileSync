@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Library</OutputType><AssemblyName>ProfileSync.Server</AssemblyName>
+    <UseAppHost>false</UseAppHost>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <DebugType>none</DebugType>
+    <DebugSymbols>false</DebugSymbols>
+    <Version>0.7.6</Version>
+    <Authors>ProfileSync contributors</Authors>
+    <NuGetAudit>false</NuGetAudit>
+    <Deterministic>true</Deterministic>
+    <DefaultItemExcludes>$(DefaultItemExcludes);tests/**;client/**</DefaultItemExcludes>
+  </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Browser.js" LogicalName="ProfileSync.Browser.js" />
+    <Reference Include="$(Spt)/SPTarkov*.dll" Private="false"/>
+    <Reference Include="$(Spt)/0Harmony.dll" Private="false"/>
+    <Reference Include="$(Spt)/SemanticVersioning.dll" Private="false"/>
+    <Reference Include="$(Spt)/MudBlazor.dll" Private="false"/><FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+  <Target Name="CheckServer" BeforeTargets="ResolveReferences">
+    <Error Condition="!Exists('$(Spt)/SPTarkov.Server.Core.dll')" Text="Set -p:Spt=... to the SPT 5.0.1 runtime directory."/>
+  </Target>
+</Project>
