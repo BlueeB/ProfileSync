@@ -21,7 +21,7 @@ internal sealed class BrowserAccess(Store store,TimeProvider clock){
         lock(store.Registry){
             Pairing.Address(local);
             if(Address is {} fixedIp&&fixedIp!=local)throw new InvalidOperationException("Use the existing host address.");
-            if(Peers.Current(store) is {Host:false})throw new InvalidOperationException("Wrong device role.");
+            if(store.Mode!=Role.Host)throw new InvalidOperationException("Wrong device role.");
             using var cert=Transfer.Identity(store);
             attempts=0;
             return invite=new(RandomNumberGenerator.GetInt32(1_000_000).ToString("D6",System.Globalization.CultureInfo.InvariantCulture),local,Now.AddMinutes(5));

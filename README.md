@@ -2,11 +2,13 @@
 
 ![ProfileSync compares client and host saves at launch, saves raid progress locally and backs up conflicting versions before you choose.](assets/ProfileSync-Overview.jpg)
 
+**[Download ProfileSync 0.7.7 — Universal ZIP for Host and Client](https://github.com/BlueeB/ProfileSync/releases/download/v0.7.7/ProfileSync-0.7.7-Universal.zip)**
+
 ProfileSync keeps a local copy of your SPT character in sync with a FIKA co-op host. Choose your character in the official SPT Launcher. The game compares saves before loading and checks for host updates after raids and in menus.
 
 > [!NOTE]
 > **Development disclosure**
-> ChatGPT (OpenAI) wrote the code and documentation for ProfileSync based on the project maintainer’s requirements. The maintainer tested version 0.7.6. This is an independent community project.
+> ChatGPT (OpenAI) wrote the code and documentation for ProfileSync based on the project maintainer’s requirements. This is an independent community project.
 
 ## Requirements
 
@@ -25,34 +27,25 @@ Each client needs a distinct IPv4 address as seen by the host. Select the same h
 >
 > Back up your profiles before pairing. Every paired client can access all eligible host saves. Pair only with players you trust.
 
-## Download and install
+## Install ProfileSync 0.7.7
 
-**[Download ProfileSync 0.7.6 — Host and Client ZIP](https://github.com/BlueeB/ProfileSync/releases/download/v0.7.6/ProfileSync-0.7.6-Host-and-Client.zip)**
+Close the game and server. Back up your SPT_Runtime/user directory. Extract ProfileSync-0.7.7-Universal.zip directly into the SPT root beside EscapeFromTarkov.exe on each full installation. Merge both folders. Replace the matching DLLs when updating. Keep existing profiles, keys and settings.
 
-Extract the ZIP into a temporary folder. Close the game and server and back up your profiles. Install only the contents of the folder for your role.
+- Server component — SPT_Runtime/user/mods/ProfileSync/ProfileSync.Server.dll
+- Game component — BepInEx/plugins/ProfileSync/ProfileSync.Client.dll
 
-- **Host**, including a host who also plays — From `Host`, copy `SPT_Runtime` into the server root. Merge it with the existing folder.
-- **Joining player** — From `Client`, copy `BepInEx` into the game folder beside `EscapeFromTarkov.exe`. Merge it with the existing folder. Keep your local SPT server closed during co-op.
-- **Headless worker** — No ProfileSync package required.
+A server-only installation uses just the server component. A dedicated FIKA headless worker needs neither component. Allow the game plugin in the FIKA mod policy. No external sync service, extra executable or launcher replacement is required.
 
-The individual Host and Client ZIPs contain the same DLLs. Choose either the combined download or the relevant individual package.
+## Switching roles
 
-Use version 0.7.6 on both sides. Pair once using the six-digit host code. Choose **No, continue on the host** to use an existing character or **Yes, import a local profile** to request an import. Copy the game link, launch your character and select **Connect from clipboard**.
+- **Host or play solo** — Start your own server. Choose its local IPv4 address in the launcher. ProfileSync skips client sync for local addresses, including your own VPN adapter address. Use the host admin page to pair incoming clients.
+- **Join another host** — Finish saving, close the game and stop your own server. Choose the remote host in the launcher. Complete client setup once for that connection.
+- **Switch back** — Verify the last sync in F12 before closing the game. Start your server again and select it in the launcher. No DLL changes are necessary.
 
-Switching characters does not require another pairing. If the host removed your device, request a fresh code and copy a new game link. Check **F12 → ProfileSync → Show sync status** before switching to solo play.
+Each installation remembers one remote host and can accept multiple client pairings when hosting. Pair separately the first time you reverse direction. Both roles use the same local characters. If the saves differ without a shared baseline, review both versions before choosing.
 
-[Download the latest release](../../releases/latest) · [Build and test](TESTING.md#building-the-source-archive) · [MIT license](LICENSE.txt)
-
-## Install
-
-1. Close the game and server. Keep an independent backup of the user directory. The server DLL belongs in SPT_Runtime/user/mods/ProfileSync/. When updating an existing installation, replace only the matching DLL. Do not replace an existing server with the complete backend.
-2. On the joining PC, verify BepInEx/plugins/ProfileSync/ProfileSync.Client.dll. Make sure the host allows it in the FIKA mod policy. No extra executable, launcher replacement or browser extension is needed. The game must be able to write to SPT_Runtime/user/profiles.
-3. Run the server with SIC authentication enabled. Keep the administrator account private. Apply the host firewall restrictions listed above. Verify the host address and the HTTPS certificate with the host before trusting this connection.
-4. Both menu links come from the selected server. Reconnect in the launcher after a server update. If SIC has not been set up, the host must finish first login and change the initial password.
-
-## Updating to 0.7.6
-
-Update both the host and client. Existing device pairings can stay in place. Copy a fresh game link for an unfinished setup. Earlier game links use a different format.
+Run the server with SIC authentication enabled. Keep the administrator account private. Apply the host firewall restrictions listed above. Verify the host address and the HTTPS certificate with the host before trusting this connection.
+Both menu links come from the selected server. Reconnect in the launcher after a server update. If SIC has not been set up, the host must finish first login and change the initial password.
 
 ## Upgrading from a version with per-character checkboxes
 
@@ -115,4 +108,3 @@ All paired clients can access full saves for every eligible host character. Anyo
 Saves are in SPT_Runtime/user/profiles. ProfileSync keeps backups, conflicts, receipts and the private pairing key under SPT_Runtime/user/ProfileSync. Do not share that directory, private keys, logs, pairing codes or real saves with a public bug report. Backups accumulate unless retention is enabled. Preserve an independent copy before cleanup. On the host, use the restore section while the character is offline. On the client, keep the game and local server closed, copy the current save to a safe place, and restore only a verified backup from the matching profile ID directory to user/profiles/<profile-id>.json. Review on the next launch.
 
 To disable this build, close the game and server and remove only the matching plugin DLLs. Keep profiles and backups. Removing the DLLs does not remove game saves.
-

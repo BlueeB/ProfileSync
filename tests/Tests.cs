@@ -6,8 +6,8 @@ using System.Security.Cryptography;
 
 var scratch=Directory.CreateTempSubdirectory("ProfileSync-Test-");
 try {
-    var a=new Store(Path.Combine(scratch.FullName,"one"));
-    var b=new Store(Path.Combine(scratch.FullName,"two"));
+    var a=new Store(Path.Combine(scratch.FullName,"one"),Role.Host);
+    var b=new Store(Path.Combine(scratch.FullName,"two"),Role.Client);
     string NewId()=>Convert.ToHexString(RandomNumberGenerator.GetBytes(12)).ToLowerInvariant();
     string id=NewId(),sid=NewId();
     var fixture="test"+id[..6];
@@ -72,7 +72,7 @@ try {
     a.Write("shares.json",new { Peer="shared",Ids=Array.Empty<string>() });
     Check(Transfer.MenuFor(a,host).Single().Id==id,"a legacy empty list does not hide a valid host character");
     Check(Transfer.MenuFor(a,guest).Length==0,"only paired hosts offer a menu");
-    var files=new Store(Path.Combine(scratch.FullName,"validation"));
+    var files=new Store(Path.Combine(scratch.FullName,"validation"),Role.Host);
     Put(files,10);
     Store.Atomic(files.FileOf(NewId()),[1,2,3]);
     Check(files.Candidates().Single().Id==id,"malformed file does not hide a valid character");
@@ -111,7 +111,7 @@ try {
     }
     Check(!Transfer.Remembered(a,host)&&!Transfer.Remembered(b,guest),"AutoSync defaults off");
     Transfer.Remember(b,guest,true);
-    Check(Transfer.Remembered(new Store(b.Root),guest)&&!Transfer.Remembered(a,host),"client-only preference persists");
+    Check(Transfer.Remembered(new Store(b.Root,Role.Client),guest)&&!Transfer.Remembered(a,host),"client-only preference persists");
     Check(!Transfer.Remembered(b,guest with {Id=NewId()})&&!Transfer.Remembered(b,guest with {Pin=new string('A',64)}),"never inherit consent across profiles or devices");
     using(var waitLimit=new CancellationTokenSource(TimeSpan.FromSeconds(14))){
         var changes=new List<bool>();
@@ -308,7 +308,7 @@ try {
     Check(Store.Same(b.Load(id),first)&&Store.Same(a.Load(id),first),"both originals preserved after sending a copy");
     Check(Transfer.MenuFor(a,Peers.Current(a)!).Any(c=>c.Id==branch.Id&&c.Name==alias),"host lists the alias for future sync");
     // A second client is a different TLS identity on a different local address.
-    var other=new Store(Path.Combine(scratch.FullName,"three"));
+    var other=new Store(Path.Combine(scratch.FullName,"three"),Role.Client);
     using var thirdIdentity=Transfer.Identity(other);
     var client2=guest with {Local="127.0.0.2",Id=""};
     var host2=host with {Remote=client2.Local,Id="",Pin=Transfer.Pin(thirdIdentity)};
@@ -316,7 +316,7 @@ try {
     Peers.Add(a,host2);Peers.Add(other,client2);
     Reject(()=>Peers.Add(a,host2 with {Remote="127.0.0.3"}),"no duplicate client fingerprint");
     Reject(()=>Peers.Add(a,host2 with {Pin=new string('E',64)}),"no duplicate client IP");
-    Check(Peers.All(new Store(a.Root)).Length==2&&Peers.Current(a)==firstPeer,"two paired clients persist");
+    Check(Peers.All(new Store(a.Root,Role.Host)).Length==2&&Peers.Current(a)==firstPeer,"two paired clients persist");
     Check(Transfer.MenuFor(a,host2).Select(x=>x.Id).Order().SequenceEqual(Transfer.MenuFor(a,firstPeer).Select(x=>x.Id).Order()),"both clients see all eligible host characters");
     Check(Transfer.Last(a,host2 with {Id=id})==null&&Transfer.Last(a,host)!=null,"a new client has no inherited baseline");
     async Task Multi(Store clientStore,string chosen,bool fail=false){
@@ -356,7 +356,7 @@ try {
     Check(!ticks.Due(9000,0),"zero stops periodic saves");
     ticks.InRaid();ticks.InRaid();
     Check(ticks.Due(9001,0)&&!ticks.Due(9002,0)&&!ticks.Due(9003,5),"returning from a raid triggers one immediate check");
-    var cleanup=new Store(Path.Combine(scratch.FullName,"retention"));
+    var cleanup=new Store(Path.Combine(scratch.FullName,"retention"),Role.Host);
     var now=new DateTime(2026,1,1,0,0,0,DateTimeKind.Utc);
     void Age(int xp,int days,string folder="Backups"){
         cleanup.Archive(id,Make(xp),folder);
@@ -390,8 +390,8 @@ try {
     }
     Check(!locks.Blocked(id,123,false,false,false),"inactive after normal fallback");
 
-    var lab=new Store(Path.Combine(scratch.FullName,"invite"));
-    var gamedisk=new Store(Path.Combine(scratch.FullName,"game"));
+    var lab=new Store(Path.Combine(scratch.FullName,"invite"),Role.Host);
+    var gamedisk=new Store(Path.Combine(scratch.FullName,"game"),Role.Client);
     var codes=new BrowserAccess(lab,timer);
     string localIp="127.0.0.1",remoteIp="127.0.0.2";
     string Issue()=>codes.Generate(localIp).Digits;
@@ -441,6 +441,49 @@ try {
     Check(Peers.Current(lab)==null&&codes.Check(browser2).GamePin==null&&lab.Character(id)!=null,"linked game revoked, other browser retains access");
     codes.Revoke(codes.Check(browser2).Key);
     Check(codes.Devices.Length==0&&!File.Exists(Path.Combine(lab.Data,"shares.json")),"last device removed without selection file");
+    var ha=new Store(Path.Combine(scratch.FullName,"switchA"),Role.Host);
+    var ca=new Store(ha.Root,Role.Client);
+    var hb=new Store(Path.Combine(scratch.FullName,"switchB"),Role.Host);
+    var cb=new Store(hb.Root,Role.Client);
+    Put(ha,500);
+    using var ia=Transfer.Identity(ha);
+    using var ib=Transfer.Identity(hb);
+    var ab=new Pair(true,id,Transfer.Pin(ib),localIp,remoteIp,port);
+    var ba=new Pair(false,id,Transfer.Pin(ia),remoteIp,localIp,port);
+    Peers.Add(ha,ab);Peers.Add(cb,ba);
+    Check(Peers.Current(ca)==null&&new BrowserAccess(hb,timer).Address==null,"no cross-role pairing");
+    Check(new BrowserAccess(hb,timer).Generate(remoteIp).Digits.Length==6,"client can set up hosting");
+    using(var lease=ha.Lock())Reject(()=>{using var collision=ca.Lock();},"shared server lock");
+    async Task Exchange(Store source,Store target){
+        var timeout=TimeSpan.FromSeconds(7);
+        await Task.WhenAll(Transfer.Connect(source,Peers.Current(source)!,"listen",timeout,default,Accept),
+            Transfer.Connect(target,Peers.Current(target)!,"once",timeout,default,Release));
+    }
+    await Exchange(ha,cb);
+    Check(Store.Same(cb.Load(id),Make(500)),"A hosts B");
+    var revHost=ba with {Host=true};var revClient=ab with {Host=false};
+    Peers.Add(hb,revHost);Peers.Add(ca,revClient);
+    Check(Transfer.Last(hb,revHost)==null&&Transfer.Last(ca,revClient)==null,"separate reverse baselines");
+    await Exchange(hb,ca);
+    Put(hb,501);await Exchange(hb,ca);
+    Check(Store.Same(ca.Load(id),Make(501)),"B hosts A after switch");
+    await Exchange(ha,cb);
+    Check(Peers.Current(new Store(ha.Root,Role.Host))==ab&&Peers.Current(new Store(hb.Root,Role.Client))==ba&&Store.Same(cb.Load(id),Make(501)),"original roles restored");
+    Peers.Remove(hb,revHost);
+    Check(Peers.Current(cb)==ba&&Peers.Current(hb)==null,"revocation isolated");
+    var legacyHost=new Store(Path.Combine(scratch.FullName,"oldHost"),Role.Host);
+    legacyHost.Write("pair.json",ab);
+    var legacyGuest=new Store(legacyHost.Root,Role.Client);
+    Peers.Add(legacyGuest,revClient);
+    Check(Peers.Current(legacyHost)==ab&&Peers.Current(legacyGuest)==revClient,"legacy host retained");
+    Check(!Peers.RemoteGame(IPAddress.Loopback)&&!Peers.RemoteGame(IPAddress.Parse(remoteIp))&&Peers.RemoteGame(IPAddress.Parse("192.0.2.123")),"skip own server");
+    var oldReceipt=new Receipt(id,"old",DateTimeOffset.UtcNow,"legacy",ab.Pin);
+    legacyHost.Write("state/"+id+".json",oldReceipt);
+    Check(Transfer.Last(legacyHost,ab)==oldReceipt&&Transfer.Last(legacyGuest,revClient)==null,"legacy baseline stays on host");
+    legacyGuest.Write(Transfer.ReceiptPath(legacyGuest,revClient),oldReceipt with {Hash="new"});
+    Check(Transfer.Last(legacyHost,ab)==oldReceipt&&Transfer.Last(legacyGuest,revClient)?.Hash=="new","reverse sync preserves legacy baseline");
+    foreach(var address in System.Net.NetworkInformation.NetworkInterface.GetAllNetworkInterfaces().SelectMany(n=>n.GetIPProperties().UnicastAddresses).Select(u=>u.Address).Where(x=>x.AddressFamily==AddressFamily.InterNetwork))
+        Check(!Peers.RemoteGame(address),"skip local adapter");
     Console.WriteLine("PASS");
 }finally{scratch.Delete(true);}
 sealed class TestClock:TimeProvider{

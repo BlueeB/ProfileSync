@@ -53,7 +53,7 @@ internal static partial class Transfer
     {
         string path=Path.Combine(store.Data,"identity.pfx");
         if(!File.Exists(path)){
-            if(Peers.Current(store)!=null)throw new InvalidDataException("Local device key missing.");
+            if(Peers.Current(store)!=null||File.Exists(Path.Combine(store.Data,"pair.json"))||store.Read<ClientList>("clients.json")?.Clients.Length>0)throw new InvalidDataException("Local device key missing.");
             using var rsa=RSA.Create(3072);
             var request=new CertificateRequest("CN=ProfileSync",rsa,HashAlgorithmName.SHA256,RSASignaturePadding.Pkcs1);
             request.CertificateExtensions.Add(new X509BasicConstraintsExtension(false,false,0,true));
@@ -114,11 +114,14 @@ internal static partial class Transfer
         return Store.Hash(normalized?JsonSerializer.SerializeToUtf8Bytes(tree):bytes);
     }
     internal static string ReceiptPath(Pair pair)=> (pair.Host?"state/clients/"+Peers.Key(pair)+"/":"state/")+Store.Id(pair.Id)+".json";
+    internal static string ReceiptPath(Store store,Pair pair)=>
+        !pair.Host && Peers.ClientFile(store)=="outbound.json"
+            ? "state/outbound/"+Store.Id(pair.Id)+".json" : ReceiptPath(pair);
     internal static Receipt? Last(Store store,Pair pair)
     {
         if(pair.Id=="")return null;
-        var state=store.Read<Receipt>(ReceiptPath(pair));
-        if(state==null && pair.Host){
+        var state=store.Read<Receipt>(ReceiptPath(store,pair));
+        if(state==null && pair.Host && store.Read<Pair>("pair.json") is {Host:true}){
             var legacy=store.Read<Receipt>("state/"+Store.Id(pair.Id)+".json");
             if(legacy?.Peer==pair.Pin)state=legacy;
         }
@@ -130,7 +133,7 @@ internal static partial class Transfer
         if(!Directory.Exists(dir))return false;
         foreach(var file in Directory.EnumerateFiles(dir,"*.json")){
             var rec=store.Read<Receipt>(file);
-            if(rec?.Profile==p.Id&&rec.Peer==p.Pin&&rec.Hash==digest)return true;
+            if(rec?.Profile==p.Id&&rec.Peer==p.Pin&&rec.Hash==digest&&(rec.HostRole==null||rec.HostRole==p.Host))return true;
         }
         return false;
     }
@@ -295,8 +298,8 @@ internal static partial class Transfer
         if(!Store.Same(store.Load(id),target))throw new IOException("File mismatch after sync.");
         await Agree("verified");
         if(!Store.Same(store.Load(id),target))throw new IOException("Profile changed before confirmation.");
-        var rec=new Receipt(id,hash,DateTimeOffset.UtcNow,label,pair.Pin,File.GetLastWriteTimeUtc(store.FileOf(id)).Ticks,source.Raid);
-        store.Write(ReceiptPath(pair),rec);
+        var rec=new Receipt(id,hash,DateTimeOffset.UtcNow,label,pair.Pin,File.GetLastWriteTimeUtc(store.FileOf(id)).Ticks,source.Raid,pair.Host);
+        store.Write(ReceiptPath(store,pair),rec);
         await Agree("saved");
         store.Write("history/"+id+"/"+Guid.NewGuid().ToString("N")+".json",rec);
 

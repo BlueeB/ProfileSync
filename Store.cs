@@ -7,7 +7,7 @@ namespace ProfileSync;
 
 internal record Mark(string Session, bool Raid);
 internal record Run(string Session, int Pid);
-internal record Receipt(string Profile, string Hash, DateTimeOffset Time, string Action, string Peer,long FileTicks=0,Guid Raid=default);
+internal record Receipt(string Profile, string Hash, DateTimeOffset Time, string Action, string Peer,long FileTicks=0,Guid Raid=default,bool? HostRole=null);
 internal record RaidStamp(Guid Raid);
 internal record BackupPolicy(bool MajorOnly=true,int Days=0);
 internal sealed class MenuTimer
@@ -23,6 +23,7 @@ internal sealed class MenuTimer
     }
 }
 internal record Profile(string Id, string Username, string Name, long Account, int Level, long XP, string Scav);
+internal enum Role { Host, Client }
 internal class Store
 {
     internal readonly object Registry=new();
@@ -58,8 +59,10 @@ internal class Store
     }
     internal const int Limit=12*1024*1024;
     internal readonly string Root, Data, Profiles;
-    internal Store(string root)
+    internal readonly Role Mode;
+    internal Store(string root,Role mode)
     {
+        Mode=mode;
         Root=Path.GetFullPath(root);
         Data=Path.Combine(Root,"user","ProfileSync");
         Profiles=Path.Combine(Root,"user","profiles");

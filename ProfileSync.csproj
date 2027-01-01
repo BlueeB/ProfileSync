@@ -7,7 +7,7 @@
     <Nullable>enable</Nullable>
     <DebugType>none</DebugType>
     <DebugSymbols>false</DebugSymbols>
-    <Version>0.7.6</Version>
+    <Version>0.7.7</Version>
     <Authors>ProfileSync contributors</Authors>
     <NuGetAudit>false</NuGetAudit>
     <Deterministic>true</Deterministic>

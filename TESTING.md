@@ -4,6 +4,9 @@ Use only expendable installations and a new character. Stop on any unexpected ov
 
 | Test | Expected result |
 | --- | --- |
+| Install the universal ZIP on A and B | Check that both components are present. Start A as host and verify local play skips the sync prompt on loopback and on its own VPN address. |
+| Reverse roles | Verify sync, exit the game and stop A. Host on B and pair A once. Sync a change back. Switch again and verify the first pairing remains valid. |
+| Run a dedicated headless worker | No client sync prompt appears. |
 | Connect the launcher to a test host | ProfileSync Client · Initial Setup and ProfileSync Host · Initial Setup (Admin) appear as separate mod links. An unpaired client sees no saves and cannot open the admin page without signing in. |
 | Upgrade with an empty legacy shares.json | No profile checkboxes appear on the host. A paired client sees all eligible host characters, with no private copies or headless accounts. |
 | Create a code in the host panel | Pair once, then try it in another browser. The second request must fail. Check expiry and five incorrect attempts with separate invitations. |
@@ -52,6 +55,7 @@ $game = 'D:\TestGame'
 dotnet build ProfileSync.csproj -c Release "-p:Spt=$game\SPT_Runtime"
 dotnet build client/ProfileSync.Client.csproj -c Release "-p:Spt5GameDir=$game"
 dotnet run --project tests/Tests.csproj -c Release
+node tests/Folders.mjs
 ```
 
 

@@ -20,7 +20,8 @@ public sealed class ConfigurationManagerAttributes {
     public bool? HideDefaultButton=true;
 }
 
-[BepInPlugin("org.profilesync.client","ProfileSync","0.7.6")]
+[BepInPlugin("org.profilesync.spt","BlueeB-ProfileSync","0.7.7")]
+[BepInDependency("com.fika.headless",BepInDependency.DependencyFlags.SoftDependency)]
 [BepInDependency("com.sptushonka.core","5.0.1")]
 [BepInDependency("com.fika.core","3.0.0")]
 public class Plugin:BasePlugin {
@@ -104,15 +105,15 @@ public class Plugin:BasePlugin {
     public override void Load(){
         Mod=this;
         try{
+            if(FikaBackendUtils.IsHeadless||IL2CPPChainloader.Instance.Plugins.ContainsKey("com.fika.headless"))return;
             var Launcher=new Uri(RequestHandler.Host);
             var ip=Pairing.Address(Launcher.Host);
+            if(!Peers.RemoteGame(ip))return;
             Remote=ip.ToString();
             Sid=Store.Id(RequestHandler.SessionId);
             var root=Path.Combine(Path.GetDirectoryName(Environment.ProcessPath!)!,"SPT_Runtime");
-            if(IPAddress.IsLoopback(ip)&&!File.Exists(Path.Combine(root,"user","ProfileSync","pair.json")))return;
-            Disk=new Store(root);
+            Disk=new Store(root,Role.Client);
             var existing=Peers.Current(Disk);
-            if(existing?.Host==true)return;
             if(existing!=null){
                 if(existing.Remote!=Remote||existing.Port!=Pairing.Port){Log.LogInfo("Unpaired destination. No sync.");return;}
                 Local=existing.Local;
@@ -120,7 +121,13 @@ public class Plugin:BasePlugin {
                 using var route=new Socket(AddressFamily.InterNetwork,SocketType.Dgram,ProtocolType.Udp);
                 route.Connect(ip,Pairing.Port);
                 Local=((IPEndPoint)route.LocalEndPoint!).Address.ToString();
-                if(Local==Remote||IPAddress.IsLoopback(ip))return;
+                if(Local==Remote)return;
+            }
+            // BepInEx uses the plugin GUID as the settings filename.
+            var oldConfig=Path.Combine(Path.GetDirectoryName(Config.ConfigFilePath)!,"org.profilesync.client.cfg");
+            if(File.Exists(oldConfig)&&(!File.Exists(Config.ConfigFilePath)||new FileInfo(Config.ConfigFilePath).Length==0)){
+                File.Copy(oldConfig,Config.ConfigFilePath,true);
+                Config.Reload();
             }
             Auto=Config.Bind("Selected profile","AutoSync "+Sid,true,"Compare this launcher profile before loading and save verified host changes locally.");
             ConfigEntry<int> Number(string section,string name,string unit,int initial,int max,string description)=>
@@ -142,7 +149,7 @@ public class Plugin:BasePlugin {
             {
                 NeedsLink=existing==null;
                 Status=NeedsLink?"To sync, close the game and open ProfileSync Client · Initial Setup in the launcher.":"Choose a sync option before loading";
-                var h=new Harmony("org.profilesync.client");
+                var h=new Harmony("org.profilesync.spt");
                 h.Patch(AccessTools.Method(typeof(TarkovApplication),"CreateBackend"),prefix:new HarmonyMethod(typeof(Plugin),nameof(Before)));
                 Armed=true;
             }

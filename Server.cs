@@ -12,15 +12,15 @@ public record Metadata : IModMetadata, SPTarkov.Server.Web.IModBlazorMetadata
     public string? HomePage {get;init;}="/profilesync";
     public string? HomePageDescription {get;init;}="Manage paired clients, imports and conflicts.";
     public string ModGuid { get; init; } = "org.profilesync.spt";
-    public string Name { get; init; } = "ProfileSync Host";
-    public string Author { get; init; } = "ProfileSync contributors";
+    public string Name { get; init; } = "ProfileSync";
+    public string Author { get; init; } = "BlueeB";
     public List<string>? Contributors { get; init; } = [];
-    public SemanticVersioning.Version Version { get; init; } = new("0.7.6");
+    public SemanticVersioning.Version Version { get; init; } = new("0.7.7");
     public SemanticVersioning.Range SptVersion { get; init; } = new("=5.0.1");
     public bool HasPrepatcher { get; init; }
     public List<string>? Incompatibilities { get; init; } = [];
     public Dictionary<string, SemanticVersioning.Range>? ModDependencies { get; init; } = [];
-    public string? Url { get; init; } = "";
+    public string? Url { get; init; } = "https://github.com/BlueeB/ProfileSync";
     public string License { get; init; } = "MIT";
 }
 
@@ -70,7 +70,7 @@ public class Gate(SPTarkov.Server.Core.Servers.Ws.SptWebSocketConnectionHandler 
     public Task OnLoadAsync(CancellationToken ct)
     {
         if (lease != null) return Task.CompletedTask;
-        var store = new Store(AppContext.BaseDirectory);
+        var store = new Store(AppContext.BaseDirectory,Role.Host);
         lease = store.Lock();
         Current = store;
         Hub.Start(connections,store,activity,saves,json,http.WebAuthenticationConfig?.Enabled==true);
