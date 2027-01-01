@@ -1,6 +1,23 @@
 ProfileSync keeps a local copy of your SPT character in sync with a FIKA co-op host. Choose your character in the official SPT Launcher. The game compares saves before loading and checks for host updates after raids and in menus.
 
-**Requires SPT 5.0.1, FIKA 3.0.0 and Windows x64.** Back up your profiles first. Only pair with trusted players. Every paired client can access all eligible host saves.
+## Requirements
+
+- SPT 5.0.1 and FIKA 3.0.0
+- Windows x64
+- A trusted private IPv4 network (LAN or VPN)
+
+## Network compatibility
+
+Radmin VPN has been tested and is optional. Players on the same trusted LAN can connect directly. Other IPv4 VPNs such as ZeroTier, Tailscale, Hamachi and WireGuard may also work. These alternatives and direct LAN play have not been individually tested.
+
+Each client needs a distinct IPv4 address as seen by the host. Select the same host IPv4 address in ProfileSync and the SPT Launcher.
+
+> [!WARNING]
+> **Never expose SPT or ProfileSync directly to the public internet.** Do not forward these ports on your router. On the host, restrict inbound firewall rules for TCP 6969 (default SPT port) and TCP 22093 (ProfileSync) to the trusted players’ LAN or VPN addresses. [Windows Firewall configuration](https://learn.microsoft.com/en-us/windows/security/operating-system-security/network-security/windows-firewall/configure)
+>
+> Back up your profiles before pairing. Every paired client can access all eligible host saves. Pair only with players you trust.
+
+## Which package do I need?
 
 - **Host** — Extract the Host ZIP beside `SPT_Runtime`. This includes hosts who also play.
 - **Joining player** — Extract the Client ZIP beside `EscapeFromTarkov.exe`. Leave your local SPT server closed.

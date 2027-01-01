@@ -2,7 +2,24 @@
 
 ProfileSync keeps a local copy of your SPT character in sync with a FIKA co-op host. Choose your character in the official SPT Launcher. The game compares saves before loading and checks for host updates after raids and in menus.
 
-**Requires SPT 5.0.1, FIKA 3.0.0 and Windows x64.** Back up your profiles first. Only pair with trusted players. Every paired client can access all eligible host saves.
+## Requirements
+
+- SPT 5.0.1 and FIKA 3.0.0
+- Windows x64
+- A trusted private IPv4 network (LAN or VPN)
+
+## Network compatibility
+
+Radmin VPN has been tested and is optional. Players on the same trusted LAN can connect directly. Other IPv4 VPNs such as ZeroTier, Tailscale, Hamachi and WireGuard may also work. These alternatives and direct LAN play have not been individually tested.
+
+Each client needs a distinct IPv4 address as seen by the host. Select the same host IPv4 address in ProfileSync and the SPT Launcher.
+
+> [!WARNING]
+> **Never expose SPT or ProfileSync directly to the public internet.** Do not forward these ports on your router. On the host, restrict inbound firewall rules for TCP 6969 (default SPT port) and TCP 22093 (ProfileSync) to the trusted players’ LAN or VPN addresses. [Windows Firewall configuration](https://learn.microsoft.com/en-us/windows/security/operating-system-security/network-security/windows-firewall/configure)
+>
+> Back up your profiles before pairing. Every paired client can access all eligible host saves. Pair only with players you trust.
+
+## Which package do I need?
 
 - **Host** — Extract the Host ZIP beside `SPT_Runtime`. This includes hosts who also play.
 - **Joining player** — Extract the Client ZIP beside `EscapeFromTarkov.exe`. Leave your local SPT server closed.
@@ -18,7 +35,7 @@ Switching characters does not require another pairing. If the host removed your 
 
 1. Close the game and server. Keep an independent backup of the user directory. Extract the Host ZIP into the server root (the folder containing SPT_Runtime). The server DLL belongs in SPT_Runtime/user/mods/ProfileSync/. When updating an existing installation, replace only the matching DLL. Do not replace an existing server with the complete backend.
 2. On the gaming PC extract the Client ZIP beside EscapeFromTarkov.exe. Verify BepInEx/plugins/ProfileSync/ProfileSync.Client.dll. Make sure the host allows it in the FIKA mod policy. No extra executable, launcher replacement or browser extension is needed. The game must be able to write to SPT_Runtime/user/profiles.
-3. Run the server with SIC authentication enabled. Keep the administrator account private. Use a trusted Radmin VPN network. Allow TCP 6969 (SPT) and TCP 22093 (game sync) on the host from the participating clients. Avoid public port forwarding. Verify the host address and the HTTPS certificate with the host before trusting this connection.
+3. Run the server with SIC authentication enabled. Keep the administrator account private. Apply the host firewall restrictions listed above. Verify the host address and the HTTPS certificate with the host before trusting this connection.
 4. Both menu links come from the selected server. Reconnect in the launcher after a server update. If SIC has not been set up, the host must finish first login and change the initial password.
 
 ## Updating to 0.7.6
@@ -39,7 +56,7 @@ For later sessions, select your character in the SPT Launcher and start the game
 
 ## First connection
 
-- Host · Open **ProfileSync Host** in the launcher or /profilesync on your server. Sign in as administrator. Choose the same Radmin IPv4 address that players use in the launcher. Press **Generate pairing code** once per browser and send those six digits privately. Only the newest unused code works. It expires after five minutes, one success or five failed attempts. Leave this page open for import requests.
+- Host · Open **ProfileSync Host** in the launcher or /profilesync on your server. Sign in as administrator. Choose the same LAN or VPN IPv4 address that players use in the launcher. Press **Generate pairing code** once per browser and send those six digits privately. Only the newest unused code works. It expires after five minutes, one success or five failed attempts. Leave this page open for import requests.
 - Client · Connect to the host in the launcher, open **ProfileSync Client** or /profilesync/client and enter the six digits. Do not use the host administrator account. Pair only inside a trusted group. The browser remembers its access in site storage. The host can revoke a browser and its linked game using **Remove**. Clearing site data does not revoke the server record.
 - Close your local SPT server. When asked whether to import an existing profile, choose **No, continue on the host** to go directly to the game link. This skips the browser upload. Normal in-game sync and conflict checks still apply.
 - **Yes, import a local profile** · Use this option only to bring a save from this PC. Click **Select profile folder** and choose SPT_Runtime, the game root or user/profiles. Only completed profile saves directly in the profiles folder are listed. Firefox may ask to include every file in the chosen folder. Choose user/profiles for the smallest scope. The list is processed on this PC. Edge and Chrome can remember the profiles directory with your permission. Use Reconnect folder if prompted, Rescan folder after changes, or Forget folder to remove the saved reference. A browser without persistent folder access needs another selection for a new manual import. Select one completed character, optionally choose **Create a separate co-op copy** with a new name, then **Send selected save for review**. That sends the complete selected save or the new copy to the host for review. A copy receives new IDs in the browser. The original file stays on this PC. Use the same content mods on both sides.
@@ -54,7 +71,7 @@ The browser selects a file for an initial import. The game always reads and writ
 
 ## Recovery
 
-One game installation pairs with one host. Use one client per VPN address. If only browser storage was cleared, the game stays paired. For browser access, obtain a fresh browser code. If the host removed this device, reopen **ProfileSync Client · Initial Setup**. Get a fresh six-digit code from the host, choose **No, continue on the host** and copy a new game link. Start your existing character and use **Connect from clipboard**. A previous local pairing is accepted only for the same host address and certificate after the host verifies the new link. Leave pair.json in place. Keep the rest of the ProfileSync directory intact. Never share credentials, invitations, game links, private keys or real saves with public bug reports.
+One game installation pairs with one host. Use one client per LAN or VPN IPv4 address. If only browser storage was cleared, the game stays paired. For browser access, obtain a fresh browser code. If the host removed this device, reopen **ProfileSync Client · Initial Setup**. Get a fresh six-digit code from the host, choose **No, continue on the host** and copy a new game link. Start your existing character and use **Connect from clipboard**. A previous local pairing is accepted only for the same host address and certificate after the host verifies the new link. Leave pair.json in place. Keep the rest of the ProfileSync directory intact. Never share credentials, invitations, game links, private keys or real saves with public bug reports.
 
 ## What happens during play
 
