@@ -27,6 +27,12 @@ SPT 5.0.1 · FIKA 3.0.0 · Windows x64 · Trusted LAN or VPN
 
 Back up your profiles and close the game and server. Extract the universal ZIP into your SPT root folder. The host and all clients use the same package.
 
+**Network requirements**
+
+ProfileSync uses your existing FIKA network connection. No additional router configuration is required when using a VPN.
+
+If synchronization fails, ensure that TCP port 22093 is allowed through the host's firewall for trusted LAN or VPN connections.
+
 ## One-time setup
 
 Start the host’s SPT server. Joining players should stop their own server. In the SPT Launcher, connect to the host and hover over the **puzzle piece below SIC**. Select your role under **Mod Pages** to open setup in your browser.
