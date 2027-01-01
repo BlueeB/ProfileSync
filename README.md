@@ -25,7 +25,7 @@ SPT 5.0.1 · FIKA 3.0.0 · Windows x64 · Trusted LAN or VPN
 
 ## Installation
 
-Back up your profiles and close the game and server. Extract the universal ZIP into your SPT root folder beside `EscapeFromTarkov.exe`. The host and all clients use the same package.
+Back up your profiles and close the game and server. Extract the universal ZIP into your SPT root folder. The host and all clients use the same package.
 
 ## One-time setup
 
