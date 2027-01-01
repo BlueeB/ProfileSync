@@ -17,7 +17,7 @@ Play with friends on a FIKA host, continue solo in SPT and bring your progress b
 - Detect conflicts and back up saves automatically
 - Sync multiple clients independently
 - Switch between hosting and joining
-- Adjust settings with F12 and get in-game notifications
+- Receive in-game notifications
 
 ## Requirements
 
@@ -29,18 +29,15 @@ Back up your profiles and close the game and server. Extract the universal ZIP i
 
 ## One-time setup
 
-**Host**
+Start the host’s SPT server. Joining players should stop their own server. In the SPT Launcher, connect to the host and hover over the **puzzle piece below SIC**. Select your role under **Mod Pages** to open setup in your browser.
 
-1. Start your SPT server and open **ProfileSync Host** in the SPT Launcher.
-2. Generate a six-digit pairing code and share it privately with the client.
+**Host** — Open **ProfileSync Host**, sign in as admin and select your LAN or VPN address. Click **Generate pairing code** and share the six-digit code privately with one client.
 
-**Client**
+**Client** — Open **ProfileSync Client**, enter the code and choose a local save or an existing host character. Select **Copy game link**, launch your character and click **Connect from clipboard**.
 
-1. Stop your local SPT server, select the host in the launcher and open **ProfileSync Client**.
-2. Enter the code. Import a local character or continue with one already on the host.
-3. Copy the game link, launch your character and select **Connect from clipboard**.
+After pairing, you can close both tabs. With **AutoSync** on, routine updates need no approval. For new characters, manual imports or conflicts where the client’s save would replace the host’s, the host has 90 seconds to approve in **ProfileSync Host**.
 
-With **AutoSync** enabled, future sessions sync automatically. You can close both browser tabs after pairing.
+**Playing solo or hosting?** SPT saves your own character locally. ProfileSync’s F12 settings apply only when joining another host.
 
 ## Important
 
@@ -55,12 +52,16 @@ ProfileSync is an independent community mod and is not affiliated with or endors
 
 ## Screenshots
 
-| 1. Pair with the host | 2. Choose where to start |
+| Launcher · Mod Pages | Host · Generate pairing code |
 | --- | --- |
+| [![Hover over the puzzle piece below SIC to find both setup pages](assets/screenshots/launcher-mod-pages.jpg)](assets/screenshots/launcher-mod-pages.jpg) | [![Host setup with the Generate pairing code button and a local test address](assets/screenshots/host-pairing.png)](assets/screenshots/host-pairing.png) |
+| **1. Pair with the host** | **2. Choose where to start** |
 | [![Enter the host’s six-digit pairing code](assets/screenshots/pairing.png)](assets/screenshots/pairing.png) | [![Continue with a character on the host or import a local profile](assets/screenshots/profile-choice.png)](assets/screenshots/profile-choice.png) |
 | **3. Link the game and set AutoSync** | **Host dashboard after sync** |
 | [![Select AutoSync and copy the game link](assets/screenshots/game-link.png)](assets/screenshots/game-link.png) | [![Host dashboard showing the last transfer, paired devices and backup options](assets/screenshots/host-dashboard.png)](assets/screenshots/host-dashboard.png) |
 
-### In-game settings (F12)
+### F12 settings (client only)
+
+**Delete backups older than [days]** defaults to **0**. This keeps all existing backups. Set a number of days to enable automatic cleanup.
 
 <img src="assets/screenshots/f12-settings.png" width="45%" alt="ProfileSync F12 settings for AutoSync, saving, backup retention and sync status. Profile ID hidden.">
