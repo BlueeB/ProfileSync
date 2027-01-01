@@ -21,12 +21,22 @@ Each client needs a distinct IPv4 address as seen by the host. Select the same h
 >
 > Back up your profiles before pairing. Every paired client can access all eligible host saves. Pair only with players you trust.
 
-## Which package do I need?
+## Download and install
 
-- **Host** — Extract the Host ZIP beside `SPT_Runtime`. This includes hosts who also play.
-- **Joining player** — Extract the Client ZIP beside `EscapeFromTarkov.exe`. Leave your local SPT server closed.
+**[Download ProfileSync 0.7.6 — Host and Client ZIP](https://github.com/BlueeB/ProfileSync/releases/download/v0.7.6/ProfileSync-0.7.6-Host-and-Client.zip)**
+
+Extract the ZIP into a temporary folder. Close the game and server and back up your profiles. Install only the contents of the folder for your role.
+
+- **Host**, including a host who also plays — From `Host`, copy `SPT_Runtime` into the server root. Merge it with the existing folder.
+- **Joining player** — From `Client`, copy `BepInEx` into the game folder beside `EscapeFromTarkov.exe`. Merge it with the existing folder. Keep your local SPT server closed during co-op.
 - **Headless worker** — No ProfileSync package required.
+
+The individual Host and Client ZIPs contain the same DLLs. Choose either the combined download or the relevant individual package.
 
 Use version 0.7.6 on both sides. Pair once using the six-digit host code. Choose **No, continue on the host** to use an existing character or **Yes, import a local profile** to request an import. Copy the game link, launch your character and select **Connect from clipboard**.
 
 Switching characters does not require another pairing. If the host removed your device, request a fresh code and copy a new game link. Check **F12 → ProfileSync → Show sync status** before switching to solo play.
+
+SHA-256 for the combined ZIP
+
+    0dc6d8b9c5a75ec843d58271068f26ffebf953cb6b341cdcaca8a59e0f7dfd3d

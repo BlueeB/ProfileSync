@@ -25,11 +25,17 @@ Each client needs a distinct IPv4 address as seen by the host. Select the same h
 >
 > Back up your profiles before pairing. Every paired client can access all eligible host saves. Pair only with players you trust.
 
-## Which package do I need?
+## Download and install
 
-- **Host** — Extract the Host ZIP beside `SPT_Runtime`. This includes hosts who also play.
-- **Joining player** — Extract the Client ZIP beside `EscapeFromTarkov.exe`. Leave your local SPT server closed.
+**[Download ProfileSync 0.7.6 — Host and Client ZIP](https://github.com/BlueeB/ProfileSync/releases/download/v0.7.6/ProfileSync-0.7.6-Host-and-Client.zip)**
+
+Extract the ZIP into a temporary folder. Close the game and server and back up your profiles. Install only the contents of the folder for your role.
+
+- **Host**, including a host who also plays — From `Host`, copy `SPT_Runtime` into the server root. Merge it with the existing folder.
+- **Joining player** — From `Client`, copy `BepInEx` into the game folder beside `EscapeFromTarkov.exe`. Merge it with the existing folder. Keep your local SPT server closed during co-op.
 - **Headless worker** — No ProfileSync package required.
+
+The individual Host and Client ZIPs contain the same DLLs. Choose either the combined download or the relevant individual package.
 
 Use version 0.7.6 on both sides. Pair once using the six-digit host code. Choose **No, continue on the host** to use an existing character or **Yes, import a local profile** to request an import. Copy the game link, launch your character and select **Connect from clipboard**.
 
@@ -39,8 +45,8 @@ Switching characters does not require another pairing. If the host removed your 
 
 ## Install
 
-1. Close the game and server. Keep an independent backup of the user directory. Extract the Host ZIP into the server root (the folder containing SPT_Runtime). The server DLL belongs in SPT_Runtime/user/mods/ProfileSync/. When updating an existing installation, replace only the matching DLL. Do not replace an existing server with the complete backend.
-2. On the gaming PC extract the Client ZIP beside EscapeFromTarkov.exe. Verify BepInEx/plugins/ProfileSync/ProfileSync.Client.dll. Make sure the host allows it in the FIKA mod policy. No extra executable, launcher replacement or browser extension is needed. The game must be able to write to SPT_Runtime/user/profiles.
+1. Close the game and server. Keep an independent backup of the user directory. The server DLL belongs in SPT_Runtime/user/mods/ProfileSync/. When updating an existing installation, replace only the matching DLL. Do not replace an existing server with the complete backend.
+2. On the joining PC, verify BepInEx/plugins/ProfileSync/ProfileSync.Client.dll. Make sure the host allows it in the FIKA mod policy. No extra executable, launcher replacement or browser extension is needed. The game must be able to write to SPT_Runtime/user/profiles.
 3. Run the server with SIC authentication enabled. Keep the administrator account private. Apply the host firewall restrictions listed above. Verify the host address and the HTTPS certificate with the host before trusting this connection.
 4. Both menu links come from the selected server. Reconnect in the launcher after a server update. If SIC has not been set up, the host must finish first login and change the initial password.
 
