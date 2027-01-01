@@ -1,5 +1,7 @@
 # ProfileSync for SPT and FIKA
 
+![ProfileSync compares client and host saves at launch, saves raid progress locally and backs up conflicting versions before you choose.](assets/ProfileSync-Overview.jpg)
+
 ProfileSync keeps a local copy of your SPT character in sync with a FIKA co-op host. Choose your character in the official SPT Launcher. The game compares saves before loading and checks for host updates after raids and in menus.
 
 > [!NOTE]
