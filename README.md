@@ -2,6 +2,10 @@
 
 ProfileSync keeps a local copy of your SPT character in sync with a FIKA co-op host. Choose your character in the official SPT Launcher. The game compares saves before loading and checks for host updates after raids and in menus.
 
+> [!NOTE]
+> **Development disclosure**
+> ChatGPT (OpenAI) wrote the code and documentation for ProfileSync based on the project maintainer’s requirements. The maintainer tested version 0.7.6. This is an independent community project.
+
 ## Requirements
 
 - SPT 5.0.1 and FIKA 3.0.0
