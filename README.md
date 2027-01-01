@@ -29,9 +29,15 @@ Back up your profiles and close the game and server. Extract the universal ZIP i
 
 **Network requirements**
 
-ProfileSync uses your existing FIKA network connection. No additional router configuration is required when using a VPN.
+ProfileSync uses your existing FIKA network connection. No additional router configuration is required when using a VPN such as Radmin VPN.
 
 If synchronization fails, ensure that TCP port 22093 is allowed through the host's firewall for trusted LAN or VPN connections.
+
+**Privacy**
+
+ProfileSync exchanges pairing details, character names, IDs, levels and progress directly between the client and the selected host. Imports and syncs can transfer complete character saves, including inventory, quests and data stored by other mods. Paired clients can access all eligible host saves.
+
+ProfileSync uses no external sync service and sends no analytics or telemetry. To stop automatic syncing for a character, turn off **AutoSync** in **F12** on the client.
 
 ## One-time setup
 
@@ -47,7 +53,7 @@ After pairing, you can close both tabs. With **AutoSync** on, routine updates ne
 
 ## Important
 
-- Pair only with trusted players. Paired clients can access all eligible host saves.
+- Pair only with trusted players.
 - Never expose SPT or ProfileSync to the public internet.
 
 ## Development
