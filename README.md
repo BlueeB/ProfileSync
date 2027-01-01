@@ -1,6 +1,6 @@
 # ProfileSync for SPT and FIKA
 
-![ProfileSync compares client and host saves at launch, saves raid progress locally and backs up conflicting versions before you choose.](assets/ProfileSync-Overview.jpg)
+![ProfileSync for SPT & FIKA — One character for solo and co-op play.](assets/ProfileSync-Overview.jpg)
 
 **[Download ProfileSync 0.7.7 — Universal ZIP for Host and Client](https://github.com/BlueeB/ProfileSync/releases/download/v0.7.7/ProfileSync-0.7.7-Universal.zip)**
 
@@ -50,3 +50,5 @@ With **AutoSync** enabled, future sessions sync automatically. You can close bot
 ## Development
 
 Created with ChatGPT based on my requirements and personally tested by me. Feedback and bug reports are welcome.
+
+ProfileSync is an independent community mod and is not affiliated with or endorsed by SPT or Project Fika.
