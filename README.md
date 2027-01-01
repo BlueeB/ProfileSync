@@ -63,4 +63,4 @@ ProfileSync is an independent community mod and is not affiliated with or endors
 
 ### In-game settings (F12)
 
-<img src="assets/screenshots/f12-settings.png" width="631" alt="ProfileSync F12 settings for AutoSync, saving, backup retention and sync status. Profile ID hidden.">
+<img src="assets/screenshots/f12-settings.png" width="45%" alt="ProfileSync F12 settings for AutoSync, saving, backup retention and sync status. Profile ID hidden.">
