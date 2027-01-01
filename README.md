@@ -60,3 +60,7 @@ ProfileSync is an independent community mod and is not affiliated with or endors
 | [![Enter the host’s six-digit pairing code](assets/screenshots/pairing.png)](assets/screenshots/pairing.png) | [![Continue with a character on the host or import a local profile](assets/screenshots/profile-choice.png)](assets/screenshots/profile-choice.png) |
 | **3. Link the game and set AutoSync** | **Host dashboard after sync** |
 | [![Select AutoSync and copy the game link](assets/screenshots/game-link.png)](assets/screenshots/game-link.png) | [![Host dashboard showing the last transfer, paired devices and backup options](assets/screenshots/host-dashboard.png)](assets/screenshots/host-dashboard.png) |
+
+### In-game settings (F12)
+
+<img src="assets/screenshots/f12-settings.png" width="631" alt="ProfileSync F12 settings for AutoSync, saving, backup retention and sync status. Profile ID hidden.">
