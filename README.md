@@ -52,3 +52,11 @@ With **AutoSync** enabled, future sessions sync automatically. You can close bot
 Created with ChatGPT based on my requirements and personally tested by me. Feedback and bug reports are welcome.
 
 ProfileSync is an independent community mod and is not affiliated with or endorsed by SPT or Project Fika.
+
+## Screenshots
+
+| 1. Pair with the host | 2. Choose where to start |
+| --- | --- |
+| [![Enter the host’s six-digit pairing code](assets/screenshots/pairing.png)](assets/screenshots/pairing.png) | [![Continue with a character on the host or import a local profile](assets/screenshots/profile-choice.png)](assets/screenshots/profile-choice.png) |
+| **3. Link the game and set AutoSync** | **Host dashboard after sync** |
+| [![Select AutoSync and copy the game link](assets/screenshots/game-link.png)](assets/screenshots/game-link.png) | [![Host dashboard showing the last transfer, paired devices and backup options](assets/screenshots/host-dashboard.png)](assets/screenshots/host-dashboard.png) |
